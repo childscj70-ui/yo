@@ -1,0 +1,31 @@
+name: Build ZUKO Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python on build runner
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pyinstaller
+
+      - name: Build standalone Windows EXE
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name "ZUKO Recoil Trainer" zuko_recoil_trainer.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZUKO-Recoil-Trainer-Windows
+          path: dist/ZUKO Recoil Trainer.exe
+          if-no-files-found: error
